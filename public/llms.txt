@@ -11,6 +11,7 @@ Zelvarix covers US contacts only.
 
 ## Pages
 - [Home](https://www.zelvarix.ai/)
+- [What is B2B contact discovery?](https://www.zelvarix.ai/guides/what-is-b2b-contact-discovery)
 - [How to build a prospect list](https://www.zelvarix.ai/guides/build-a-prospect-list)
 - [How to build a short prospect list](https://www.zelvarix.ai/guides/short-prospect-list)
 - [How to find decision maker contact info](https://www.zelvarix.ai/guides/decision-maker-contact-info)
