@@ -32,7 +32,7 @@ const REF_LABELS = {
   x: "X (Twitter)", "x-bio": "X profile link", "blog-sdr": "Blog: prospect without an SDR", "outbound-msp": "Outbound: MSP owners",
   "seo-home": "SEO: Homepage", "seo-pricing": "SEO: Pricing", "seo-faq": "SEO: FAQ", "seo-how-it-works": "SEO: How it works",
   "seo-msp": "SEO: MSP page", "seo-it-services": "SEO: IT services page", "seo-vs-seamless": "SEO: Seamless comparison",
-  "seo-signal-guide": "SEO: Signal-based outbound guide", "seo-blog-signal-noise": "Blog: buying signals",
+  "seo-signal-guide": "SEO: Signal-based outbound guide", "seo-prospect-research": "SEO: research a prospect guide", "seo-blog-signal-noise": "Blog: buying signals",
   "seo-insurance": "SEO: Insurance page", "seo-professional-services": "SEO: Professional services page",
 };
 
@@ -580,12 +580,14 @@ export default function App() {
     return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
   })();
 
+  const fmtBillingDate = (d) => { if (!d) return null; const dt = new Date(d); return isNaN(dt.getTime()) ? null : dt.toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" }); };
+  const nextBillingDateText = fmtBillingDate(sbTeam?.next_billing_date);
   const activeBilling = {
     plan: activePlan.name,
     // Zelvarix pricing is flat per team, not per seat — seat count reflects actual team size, price is the flat plan price
     seats: { used: teamMembers.filter(m=>m.status==="active").length || 1, total: activePlan.maxSeats || 10, flatPrice: activePlan.annualOnly ? (activePlan.yearlyPrice||0) : (activePlan.monthlyPrice||0) },
-    credits: { used:revealsUsed || 0, total: revealsTotal || activePlan.credits || 20, resetDate:"Next billing date" },
-    nextBill: { date: sbTeam?.next_billing_date || "—", amount: activePlan.annualOnly ? (activePlan.yearlyPrice||0) : (activePlan.monthlyPrice||0) },
+    credits: { used:revealsUsed || 0, total: revealsTotal || activePlan.credits || 20, resetDate: nextBillingDateText ? `on ${nextBillingDateText}` : "when your paid plan begins" },
+    nextBill: { date: nextBillingDateText || "Not scheduled yet", amount: activePlan.annualOnly ? (activePlan.yearlyPrice||0) : (activePlan.monthlyPrice||0) },
     history: [], // Real billing history is not yet wired up to Stripe invoices — showing empty rather than fake data
   };
   const [onboardData, setOnboardData] = useState({ name:"", company:"", role:"", goal:"", referralSource:"", bookingLink:"" });
@@ -1738,6 +1740,12 @@ Always be friendly, concise, and helpful. If you don't know something, say so ho
             {[["privacy","Privacy"],["terms","Terms"],["cookies","Cookies"],["security","Security"],["contact","Contact"],["about","About"]].map(([id,l])=><button key={id} onClick={()=>setAppView(id)} style={{ fontSize:12, color:T.inkm, background:"none", border:"none", cursor:"pointer", fontFamily:"'DM Sans',sans-serif" }}>{l}</button>)}
           </div>
           <div style={{ fontSize:11, color:T.inkm }}>© 2026 Zelvarix.ai</div>
+          <div style={{ flexBasis:"100%", display:"flex", gap:20, flexWrap:"wrap", alignItems:"center", borderTop:"1px solid rgba(255,255,255,.1)", paddingTop:16 }}>
+            <span style={{ fontSize:11, color:T.inkm, textTransform:"uppercase", letterSpacing:1 }}>Guides</span>
+            {[["/guides/what-is-b2b-contact-discovery","What is B2B contact discovery?"],["/guides/short-prospect-list","Build a short prospect list"],["/guides/build-a-prospect-list","Build a prospect list"],["/guides/decision-maker-contact-info","Find decision maker contact info"],["/guides/first-cold-email-examples","First cold email examples"],["/blog/prospect-without-an-sdr","Prospect without an SDR"]].map(([href,l])=>(
+              <a key={href} href={href} style={{ fontSize:12, color:T.inkm, textDecoration:"none", fontFamily:"'DM Sans',sans-serif" }}>{l}</a>
+            ))}
+          </div>
         </footer>
       </div>
     );
@@ -2047,7 +2055,7 @@ Always be friendly, concise, and helpful. If you don't know something, say so ho
             </div>
           </div>
           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-            <div style={{ fontSize:11, color:"rgba(255,255,255,.15)", letterSpacing:.5 }}>Flat team pricing. No seat fees.</div>
+            <div />
             <button onClick={()=>setAppView("pricing")} style={{ fontSize:12, color:T.greenb, background:"none", border:"none", cursor:"pointer", fontFamily:"'DM Sans',sans-serif", textDecoration:"underline" }}>View pricing →</button>
           </div>
         </div>
